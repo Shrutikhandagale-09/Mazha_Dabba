@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-person-circle"></i> Welcome, {{ user.username }}</h2>
+<div class="row g-4">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-card-list display-4 text-danger"></i>
+                <h5 class="card-title mt-2">Menu</h5>
+                <p class="card-text">Browse Tiffin items and place orders</p>
+                <a href="{% url 'menu_list' %}" class="btn btn-danger">View Menu</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-clock-history display-4 text-danger"></i>
+                <h5 class="card-title mt-2">Order History</h5>
+                <p class="card-text">Track your past and current orders</p>
+                <a href="{% url 'order_history' %}" class="btn btn-danger">View Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="rounded-circle mb-2" width="80" height="80" alt="Profile Picture">
+                {% else %}
+                    <i class="bi bi-person-badge display-4 text-primary"></i>
+                {% endif %}
+                <h5 class="card-title mt-2">Profile</h5>
+                <p class="card-text">View and edit your profile details</p>
+                <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-star-fill display-4 text-warning"></i>
+                <h5 class="card-title mt-2">Feedback</h5>
+                <p class="card-text">Give your ratings and suggestions</p>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#feedbackModal">
+                    Give Feedback
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal fade" id="feedbackModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" action="{% url 'order_history' %}">
+        {% csrf_token %}
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Submit Feedback & Rating</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <textarea name="feedback" class="form-control mb-3" placeholder="Write your feedback"></textarea>
+                <label>Rating:</label>
+                <select name="rating" class="form-select">
+                    <option value="5">★★★★★</option>
+                    <option value="4">★★★★</option>
+                    <option value="3">★★★</option>
+                    <option value="2">★★</option>
+                    <option value="1">★</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-danger">Submit</button>
+            </div>
+        </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height:70vh;">
+    <div class="card shadow p-4" style="max-width:500px; width:100%;">
+        <h3 class="text-center mb-4"><i class="bi bi-credit-card-2-front"></i> Pay for Order #{{ order.id }}</h3>
+        
+        <div class="mb-3">
+            <p><strong>Item:</strong> {{ order.item.name }}</p>
+            <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+            <p><strong>Total Amount:</strong> ₹{{ total_amount|floatformat:2 }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <label class="form-label"><strong>Select Payment Method:</strong></label>
+            <select name="payment_method" class="form-select mb-3" required>
+                <option value="UPI">UPI</option>
+                <option value="Net Banking">Net Banking</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+            </select>
+
+            <button type="submit" class="btn btn-success w-100 mb-2"><i class="bi bi-check-circle"></i> Pay Now</button>
+            <a href="{% url 'customer_dashboard' %}" class="btn btn-secondary w-100"><i class="bi bi-arrow-left-circle"></i> Back to Dashboard</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

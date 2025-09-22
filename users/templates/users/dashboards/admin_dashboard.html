@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+
+<!-- Profile Section -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-person-circle"></i> My Profile</h5>
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Phone:</strong> {{ user.phone }}</p>
+        <a href="{% url 'edit_profile' %}" class="btn btn-outline-danger btn-sm">Edit Profile</a>
+    </div>
+</div>
+
+<div class="row g-4 my-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h5>Total Orders</h5>
+                <h3 class="text-danger">{{ total_orders }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h5>Total Customers</h5>
+                <h3 class="text-danger">{{ total_customers }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-body">
+                <h5>Add Menu Item</h5>
+                <a href="{% url 'add_item' %}" class="btn btn-danger mt-2"><i class="bi bi-plus-circle"></i> Add Item</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Chart -->
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <h5>Orders Report</h5>
+        <canvas id="ordersChart" height="100"></canvas>
+    </div>
+</div>
+
+<!-- Menu Items Table -->
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <h5>Menu Items Added</h5>
+        {% if menu_items %}
+        <table class="table table-striped mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in menu_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>₹{{ item.price }}</td>
+                    <td>
+                        {% if item.available %}
+                        <span class="badge bg-success">Yes</span>
+                        {% else %}
+                        <span class="badge bg-danger">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'edit_item' item.id %}" class="btn btn-sm btn-primary"><i class="bi bi-pencil-square"></i> Edit</a>
+                        <a href="{% url 'delete_item' item.id %}" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Delete</a>
+                        <a href="{% url 'toggle_availability' item.id %}" class="btn btn-sm btn-warning"><i class="bi bi-toggle-on"></i> Toggle</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No menu items added yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('ordersChart').getContext('2d');
+const ordersChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets: [{
+            label: 'Orders',
+            data: [12, 19, 8, 15, 10, 20],
+            backgroundColor: 'rgba(220,53,69,0.7)',
+            borderColor: 'rgba(220,53,69,1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        scales: { y: { beginAtZero: true } }
+    }
+});
+</script>
+<!-- Delivered Orders Table -->
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+        <h5>Delivered Orders</h5>
+        {% if delivered_orders %}
+        <table class="table table-striped mt-3">
+            <thead class="table-dark">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Delivery Boy</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Feedback</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in delivered_orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.customer.username }}</td>
+                    <td>{% if order.delivery_boy %}{{ order.delivery_boy.username }}{% else %}-{% endif %}</td>
+                    <td>{{ order.item.name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>{{ order.feedback|default:"-" }}</td>
+                    <td>{{ order.rating|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No orders have been delivered yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

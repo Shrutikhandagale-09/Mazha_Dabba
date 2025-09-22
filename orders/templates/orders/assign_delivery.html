@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-person-plus"></i> Assign Delivery - Order #{{ order.id }}</h2>
+<form method="post" class="col-md-6 mx-auto">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label">Select Delivery Boy</label>
+        <select name="delivery_boy" class="form-select">
+            {% for boy in delivery_boys %}
+            <option value="{{ boy.id }}">{{ boy.username }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-danger w-100">Assign</button>
+</form>
+{% endblock %}

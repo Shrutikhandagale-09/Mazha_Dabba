@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-truck"></i> Deliver Order #{{ order.id }}</h2>
+<div class="col-md-6 mx-auto">
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label">Enter OTP</label>
+        <input type="text" name="otp" class="form-control" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Customer Feedback (optional)</label>
+        <textarea name="feedback" class="form-control" placeholder="Customer notes"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Rating (optional)</label>
+        <select name="rating" class="form-select">
+            <option value="">-- Select --</option>
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★</option>
+            <option value="3">★★★</option>
+            <option value="2">★★</option>
+            <option value="1">★</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-success w-100">Confirm Delivery</button>
+</form>
+</div>
+{% endblock %}

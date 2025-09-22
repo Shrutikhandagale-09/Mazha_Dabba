@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2><i class="bi bi-truck"></i> Delivery Dashboard</h2>
+
+<!-- Profile Section -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-person-circle"></i> My Profile</h5>
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Phone:</strong> {{ user.phone }}</p>
+        <a href="{% url 'edit_profile' %}" class="btn btn-outline-danger btn-sm">Edit Profile</a>
+    </div>
+</div>
+
+<!-- Assigned Orders -->
+<h4>Assigned Orders</h4>
+<table class="table table-striped mt-2">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>OTP</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in assigned_orders %}
+        <tr>
+            <td>{{ order.id }}</td>
+            <td>{{ order.customer.username }}</td>
+            <td>{{ order.item.name }}</td>
+            <td>{{ order.quantity }}</td>
+            <td>{{ order.status }}</td>
+            <td>{{ order.otp }}</td>
+            <td>
+                <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#deliverModal{{ order.id }}">
+                    Mark Delivered
+                </button>
+            </td>
+        </tr>
+
+        <!-- Delivery Modal (same as before) -->
+        <div class="modal fade" id="deliverModal{{ order.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <form method="post" action="{% url 'mark_delivered' order.id %}">
+                    {% csrf_token %}
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Mark Order #{{ order.id }} as Delivered</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Enter OTP</label>
+                                <input type="text" name="otp" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Feedback (optional)</label>
+                                <textarea name="feedback" class="form-control"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Rating (optional)</label>
+                                <select name="rating" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    <option value="5">★★★★★</option>
+                                    <option value="4">★★★★</option>
+                                    <option value="3">★★★</option>
+                                    <option value="2">★★</option>
+                                    <option value="1">★</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Confirm Delivery</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <tr>
+            <td colspan="7" class="text-center">No assigned orders.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Delivered Orders -->
+<h4 class="mt-5">Delivered Orders</h4>
+<table class="table table-striped mt-2">
+    <thead class="table-dark">
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Item</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>Feedback</th>
+            <th>Rating</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in delivered_orders %}
+        <tr>
+            <td>{{ order.id }}</td>
+            <td>{{ order.customer.username }}</td>
+            <td>{{ order.item.name }}</td>
+            <td>{{ order.quantity }}</td>
+            <td>{{ order.status }}</td>
+            <td>{{ order.feedback }}</td>
+            <td>{{ order.rating }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" class="text-center">No delivered orders yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
